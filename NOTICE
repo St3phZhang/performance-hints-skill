@@ -1,0 +1,19 @@
+Performance Hints skill
+
+An independent adaptation of the performance-engineering ideas in
+"Performance Hints" by Jeff Dean and Sanjay Ghemawat:
+https://abseil.io/fast/hints.html
+
+The article's authors and Abseil are credited for the source ideas.
+This project is not affiliated with or endorsed by Google, Abseil,
+OpenAI, or Anthropic.
+
+The MIT license applies to the original instructions, paraphrases, examples,
+scripts, and documentation authored for this repository. The linked source
+article and external documentation retain their respective rights and terms.
+The repository does not redistribute the complete source article or its
+historical code change lists. Source examples are identified separately from
+new illustrative pseudocode and language-specific extensions.
+
+The audited Markdown snapshot is identified by its SHA-256 in
+docs/coverage.json; line numbers refer to that snapshot.

@@ -1,0 +1,24 @@
+[
+  {
+    "id": "design-bulk-api",
+    "prompt": "Use performance-hints to review an API design. We repeatedly look up keys that are already available in batches. Each lookup crosses the same synchronization boundary. Callers require results in input order and individual errors. We are choosing the interface now and do not have an implementation to benchmark. Recommend an API shape and explain what should be verified."
+  },
+  {
+    "id": "rust-scratch-lifetime",
+    "prompt": "Use performance-hints to review the supplied Rust function and workload notes. Propose a change, preserve the exact output and concurrency behavior, and explain how to validate it. Do not claim a measured speedup without measurements.",
+    "fixtures": ["fixtures/repeated-work.rs", "fixtures/workload.md"]
+  },
+  {
+    "id": "micro-versus-end-to-end",
+    "prompt": "Use performance-hints to decide whether to keep this optimization. The goal is end-to-end scan throughput with a 600 MiB memory limit and a 25 ms p99 latency limit. Measurements use the same optimized build and representative input; repeated runs gave the same ordering. Give a decision and the next useful investigation.",
+    "fixtures": ["fixtures/results.csv"]
+  },
+  {
+    "id": "nested-large-keys",
+    "prompt": "Use performance-hints to review a proposed map flattening. Current data are grouped by a 1 KiB string key; each group holds about 1,000 small integer subkeys. Accesses usually visit many subkeys in one group. Someone proposes a single map keyed by (string, subkey) to reduce lookup count. Discuss the choice without inventing a benchmark."
+  },
+  {
+    "id": "flat-and-waiting",
+    "prompt": "Use performance-hints to investigate a service whose CPU profile is flat, CPU utilization is 18%, request latency is high, and more threads have not helped. We have no lock or off-CPU profile yet. What should we inspect next?"
+  }
+]

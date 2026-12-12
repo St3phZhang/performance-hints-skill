@@ -1,0 +1,3278 @@
+{
+  "source": {
+    "title": "Performance Hints",
+    "url": "https://abseil.io/fast/hints.html",
+    "sha256": "313a1be8e5e3d703689a2a05bb9e3f9268a20f4e3c802cc63fe2c7fbcabf78bb",
+    "lines": 4347,
+    "bytes": 176689
+  },
+  "scope": {
+    "baseline": "All 4,347 logical lines of the complete Markdown snapshot were read before implementation inspection. The SHA-256 identifies the exact coverage baseline.",
+    "included": "Distinct recommendations, applicability conditions, caveats, mechanisms illustrated by code, and additional concepts in the combined-change examples. Repeated instances can support an already inventoried mechanism; numerical speedups are contextual evidence rather than promised results.",
+    "excluded": [
+      "Verbatim transcription of every change list, code listing, benchmark table, or historical numerical result.",
+      "Contents of linked papers, books, talks, documentation, and other articles that are not reproduced in Performance Hints.",
+      "Acknowledgment names and clipping/front-matter/navigation metadata, which introduce no tuning guidance.",
+      "Distributed-system architecture and ML-hardware tuning, explicitly outside the source's primary scope.",
+      "Rust- and Go-specific extensions, repository workflow scaffolding, and additional safety/measurement guidance authored for this skill; these are reviewed as extensions rather than attributed to the source."
+    ],
+    "ancillary": "Further reading and Suggested citation are tracked separately from the 216 technical concepts. The bibliography is a reading index, not a claim that all linked material is covered.",
+    "evidence_standard": "Every covered concept has a local heading anchor and a note identifying the actual paragraph, bullet, or table row read. Matching filenames, headings, or source links alone do not establish coverage. All referenced local anchors were mechanically checked.",
+    "line_convention": "One-based inclusive logical source lines. The source has 4,347 lines and 4,346 newline characters because its last line is unterminated."
+  },
+  "items": [
+    {
+      "id": "P001",
+      "section": "The importance of thinking about performance",
+      "source_lines": [
+        23,
+        35
+      ],
+      "idea": "Evaluate worthwhile local efficiency in durable software; choose faster alternatives when readability and complexity remain comparable.",
+      "targets": [
+        "references/estimation.md#validate-and-stop"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The validation section chooses a clearly cheaper equivalent when complexity is small and asks for evidence before consequential complexity."
+    },
+    {
+      "id": "P002",
+      "section": "The importance of thinking about performance",
+      "source_lines": [
+        27,
+        29
+      ],
+      "idea": "Ignoring performance throughout a large system can distribute costs and leave a flat profile without obvious hotspots.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The added third bullet explicitly links accumulated small unnecessary costs to a flat profile without an easy repair."
+    },
+    {
+      "id": "P003",
+      "section": "The importance of thinking about performance",
+      "source_lines": [
+        30,
+        30
+      ],
+      "idea": "Library callers often cannot easily improve another team's implementation; avoid imposing preventable costs on them.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The reusable-library bullet states uncertain usage, downstream inability to change implementation, and difficulty revising heavily adopted interfaces."
+    },
+    {
+      "id": "P004",
+      "section": "The importance of thinking about performance",
+      "source_lines": [
+        31,
+        31
+      ],
+      "idea": "Large structural changes become harder after a system has widespread use; design for performance flexibility early.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The reusable-library bullet states uncertain usage, downstream inability to change implementation, and difficulty revising heavily adopted interfaces."
+    },
+    {
+      "id": "P005",
+      "section": "The importance of thinking about performance",
+      "source_lines": [
+        32,
+        32
+      ],
+      "idea": "Unrecognized fixable inefficiency can lead to expensive replication or overprovisioning.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The same bullet checks for fixable inefficiency before accepting extra replicas or severe overprovisioning."
+    },
+    {
+      "id": "P006",
+      "section": "Estimation",
+      "source_lines": [
+        38,
+        40
+      ],
+      "idea": "Estimate performance importance to decide how much additional implementation complexity is justified; tests need sensible asymptotic behavior and short development cycles.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The first bullet distinguishes tests, setup, recurring work, scaling, development turnaround, and per-request/element/packet frequency."
+    },
+    {
+      "id": "P007",
+      "section": "Estimation",
+      "source_lines": [
+        41,
+        41
+      ],
+      "idea": "Distinguish application initialization/setup from recurring request hot paths when allocating optimization effort.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The first bullet distinguishes tests, setup, recurring work, scaling, development turnaround, and per-request/element/packet frequency."
+    },
+    {
+      "id": "P008",
+      "section": "Estimation",
+      "source_lines": [
+        42,
+        42
+      ],
+      "idea": "Shared-library hotness is hard to predict; low-complexity local choices such as small inline containers provide a useful baseline.",
+      "targets": [
+        "references/estimation.md#establish-the-setting"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The reusable-library bullet states uncertain usage, downstream inability to change implementation, and difficulty revising heavily adopted interfaces."
+    },
+    {
+      "id": "P009",
+      "section": "Estimation",
+      "source_lines": [
+        44,
+        44
+      ],
+      "idea": "Use rough cost models to reject unsuitable alternatives before implementing all of them.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Operation and bandwidth models rank designs before commitment; refinement is limited to decision-changing assumptions."
+    },
+    {
+      "id": "P010",
+      "section": "Estimation",
+      "source_lines": [
+        46,
+        50
+      ],
+      "idea": "Count expensive primitive operations, multiply by approximate per-operation cost, and sum to estimate resource consumption.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The numbered model includes counts, unit costs, domain-specific operations, concurrent latency and imbalance; worked sort and image-read paragraphs cover branch cost, cache residency, and storage choices."
+    },
+    {
+      "id": "P011",
+      "section": "Estimation",
+      "source_lines": [
+        50,
+        50
+      ],
+      "idea": "Model latency separately from total resource use because concurrency can overlap costs.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The numbered model includes counts, unit costs, domain-specific operations, concurrent latency and imbalance; worked sort and image-read paragraphs cover branch cost, cache residency, and storage choices."
+    },
+    {
+      "id": "P012",
+      "section": "Estimation",
+      "source_lines": [
+        52,
+        69
+      ],
+      "idea": "Use a hierarchy of representative compute, cache, memory, synchronization, storage, and network costs as approximate modeling inputs rather than universal constants.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The numbered model includes counts, unit costs, domain-specific operations, concurrent latency and imbalance; worked sort and image-read paragraphs cover branch cost, cache residency, and storage choices."
+    },
+    {
+      "id": "P013",
+      "section": "Estimation",
+      "source_lines": [
+        71,
+        71
+      ],
+      "idea": "Maintain estimates for application-level operations such as database reads, service calls, and rendering in addition to primitive costs.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The numbered model includes counts, unit costs, domain-specific operations, concurrent latency and imbalance; worked sort and image-read paragraphs cover branch cost, cache residency, and storage choices."
+    },
+    {
+      "id": "P014",
+      "section": "Example: Time to quicksort a billion 4 byte numbers",
+      "source_lines": [
+        75,
+        81
+      ],
+      "idea": "Estimate sorting with operation counts and dominant mechanisms, including memory traffic and branch misprediction; refine cache residency only when it changes the conclusion.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The numbered model includes counts, unit costs, domain-specific operations, concurrent latency and imbalance; worked sort and image-read paragraphs cover branch cost, cache residency, and storage choices."
+    },
+    {
+      "id": "P015",
+      "section": "Example: Time to generate a web page with 30 image thumbnails",
+      "source_lines": [
+        85,
+        89
+      ],
+      "idea": "Compare serial I/O, parallel I/O over multiple devices, and different storage media; account for unchanged total work, reduced latency, and load imbalance.",
+      "targets": [
+        "references/estimation.md#build-the-smallest-useful-model"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The numbered model includes counts, unit costs, domain-specific operations, concurrent latency and imbalance; worked sort and image-read paragraphs cover branch cost, cache residency, and storage choices."
+    },
+    {
+      "id": "P016",
+      "section": "Measurement",
+      "source_lines": [
+        93,
+        93
+      ],
+      "idea": "Measure or estimate potential benefit before undertaking an optimization or resolving performance-versus-simplicity tradeoffs.",
+      "targets": [
+        "references/measurement.md#establish-the-comparison"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The comparison specifies workload, target metrics, build and environment, equivalent work, and resolvable measurement differences; its introduction permits explicit design estimates."
+    },
+    {
+      "id": "P017",
+      "section": "Measurement",
+      "source_lines": [
+        95,
+        95
+      ],
+      "idea": "Use dynamic call graphs and source inspection of involved routines to learn unfamiliar execution structure.",
+      "targets": [
+        "references/measurement.md#select-an-observation-that-can-answer-the-question"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The observation bullets cover pprof/perf, dynamic architecture, wait/lock evidence, allocation/counter profiles, benchmark representativeness and full-workload checks, and specialized ML profiling."
+    },
+    {
+      "id": "P018",
+      "section": "Profiling tools and tips",
+      "source_lines": [
+        99,
+        99
+      ],
+      "idea": "Start with high-level profiles such as pprof and use lower-level tools such as perf for detailed mechanisms.",
+      "targets": [
+        "references/measurement.md#select-an-observation-that-can-answer-the-question"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The observation bullets cover pprof/perf, dynamic architecture, wait/lock evidence, allocation/counter profiles, benchmark representativeness and full-workload checks, and specialized ML profiling."
+    },
+    {
+      "id": "P019",
+      "section": "Profiling tools and tips",
+      "source_lines": [
+        103,
+        103
+      ],
+      "idea": "Profile appropriately optimized production-like binaries with usable debug information.",
+      "targets": [
+        "references/measurement.md#establish-the-comparison"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Build-configuration bullet requires optimization and symbols appropriate to production or debug-only functionality."
+    },
+    {
+      "id": "P020",
+      "section": "Profiling tools and tips",
+      "source_lines": [
+        104,
+        104
+      ],
+      "idea": "Use focused microbenchmarks for fast iteration, benefit verification, and regression detection, while checking representativeness against full-system behavior.",
+      "targets": [
+        "references/measurement.md#select-an-observation-that-can-answer-the-question"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The observation bullets cover pprof/perf, dynamic architecture, wait/lock evidence, allocation/counter profiles, benchmark representativeness and full-workload checks, and specialized ML profiling."
+    },
+    {
+      "id": "P021",
+      "section": "Profiling tools and tips",
+      "source_lines": [
+        105,
+        105
+      ],
+      "idea": "Collect hardware performance counters through benchmarks for precision and behavioral explanations.",
+      "targets": [
+        "references/measurement.md#select-an-observation-that-can-answer-the-question"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The observation bullets cover pprof/perf, dynamic architecture, wait/lock evidence, allocation/counter profiles, benchmark representativeness and full-workload checks, and specialized ML profiling."
+    },
+    {
+      "id": "P022",
+      "section": "Profiling tools and tips",
+      "source_lines": [
+        106,
+        106
+      ],
+      "idea": "Low CPU utilization can conceal lock contention; inspect blocking and mutex contention rather than assuming spare capacity.",
+      "targets": [
+        "references/measurement.md#select-an-observation-that-can-answer-the-question"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The observation bullets cover pprof/perf, dynamic architecture, wait/lock evidence, allocation/counter profiles, benchmark representativeness and full-workload checks, and specialized ML profiling."
+    },
+    {
+      "id": "P023",
+      "section": "Profiling tools and tips",
+      "source_lines": [
+        107,
+        107
+      ],
+      "idea": "Use domain-specific ML profiling tools for ML workloads; this source does not otherwise teach ML hardware tuning.",
+      "targets": [
+        "references/measurement.md#select-an-observation-that-can-answer-the-question"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The observation bullets cover pprof/perf, dynamic architecture, wait/lock evidence, allocation/counter profiles, benchmark representativeness and full-workload checks, and specialized ML profiling."
+    },
+    {
+      "id": "P024",
+      "section": "What to do when profiles are flat",
+      "source_lines": [
+        111,
+        113
+      ],
+      "idea": "Many small measured gains can accumulate after large hotspots disappear; stable high-quality microbenchmarks are particularly useful.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The six numbered leads explicitly cover cumulative small changes, caller-level loops/bulk work, algorithms, unnecessary generality, allocation counts and locality, and alternative profiles."
+    },
+    {
+      "id": "P025",
+      "section": "What to do when profiles are flat",
+      "source_lines": [
+        114,
+        114
+      ],
+      "idea": "Inspect loops higher in the call stack or flame graph for restructuring and bulk construction that removes repeated per-element checks.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The six numbered leads explicitly cover cumulative small changes, caller-level loops/bulk work, algorithms, unnecessary generality, allocation counts and locality, and alternative profiles."
+    },
+    {
+      "id": "P026",
+      "section": "What to do when profiles are flat",
+      "source_lines": [
+        115,
+        115
+      ],
+      "idea": "Look for structural and algorithmic changes above individual leaf routines.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The six numbered leads explicitly cover cumulative small changes, caller-level loops/bulk work, algorithms, unnecessary generality, allocation counts and locality, and alternative profiles."
+    },
+    {
+      "id": "P027",
+      "section": "What to do when profiles are flat",
+      "source_lines": [
+        116,
+        116
+      ],
+      "idea": "Replace unnecessarily general mechanisms with adequate simpler ones, such as prefix matching in place of a regular expression.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The six numbered leads explicitly cover cumulative small changes, caller-level loops/bulk work, algorithms, unnecessary generality, allocation counts and locality, and alternative profiles."
+    },
+    {
+      "id": "P028",
+      "section": "What to do when profiles are flat",
+      "source_lines": [
+        117,
+        117
+      ],
+      "idea": "Use allocation-count profiles to reduce allocator/GC time and cache-line scattering; byte volume alone is not the only useful allocation signal.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The six numbered leads explicitly cover cumulative small changes, caller-level loops/bulk work, algorithms, unnecessary generality, allocation counts and locality, and alternative profiles."
+    },
+    {
+      "id": "P029",
+      "section": "What to do when profiles are flat",
+      "source_lines": [
+        118,
+        118
+      ],
+      "idea": "Collect alternative profiles, particularly hardware-counter and cache-miss profiles, when CPU samples do not identify a large target.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The six numbered leads explicitly cover cumulative small changes, caller-level loops/bulk work, algorithms, unnecessary generality, allocation counts and locality, and alternative profiles."
+    },
+    {
+      "id": "P030",
+      "section": "API considerations",
+      "source_lines": [
+        122,
+        122
+      ],
+      "idea": "Keep performance-sensitive representation and signature changes behind narrow, deep encapsulation boundaries where possible.",
+      "targets": [
+        "references/api-contracts.md#establish-the-required-promises"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The two paragraphs connect narrow interfaces with implementation freedom and identify stability/features as potential allocation and representation constraints."
+    },
+    {
+      "id": "P031",
+      "section": "API considerations",
+      "source_lines": [
+        124,
+        124
+      ],
+      "idea": "New API guarantees constrain future implementations and may impose costs on users who do not need them; iterator/pointer stability is a concrete example.",
+      "targets": [
+        "references/api-contracts.md#establish-the-required-promises"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The two paragraphs connect narrow interfaces with implementation freedom and identify stability/features as potential allocation and representation constraints."
+    },
+    {
+      "id": "P032",
+      "section": "API considerations",
+      "source_lines": [
+        126,
+        126
+      ],
+      "idea": "Balance potential performance gains against API usability consequences.",
+      "targets": [
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Interface changes retain usability and semantic obligations, including a convenient owning path for callers that cannot manage scratch safely."
+    },
+    {
+      "id": "P033",
+      "section": "Bulk APIs",
+      "source_lines": [
+        130,
+        130
+      ],
+      "idea": "Expose bulk operations to amortize boundary costs and enable better algorithms.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bulk ranges share setup and algorithm work; a separate bullet amortizes locking with locked helpers and bounds contention."
+    },
+    {
+      "id": "P034",
+      "section": "Bulk APIs",
+      "source_lines": [
+        132,
+        156
+      ],
+      "idea": "Choose the smallest result contract callers need; a bulk lookup requiring only all-found success may return bool instead of per-item Status objects.",
+      "targets": [
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bullets explicitly cover aggregate bool results, borrowed string/span/callable views, caller scratch/context, and the external-versus-encapsulated synchronization decision."
+    },
+    {
+      "id": "P035",
+      "section": "Bulk APIs",
+      "source_lines": [
+        158,
+        225
+      ],
+      "idea": "Amortize locking and dispatch decisions across a batch rather than repeating them per element.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bulk ranges share setup and algorithm work; a separate bullet amortizes locking with locked helpers and bounds contention."
+    },
+    {
+      "id": "P036",
+      "section": "Bulk APIs",
+      "source_lines": [
+        227,
+        229
+      ],
+      "idea": "Bulk heap construction can use Floyd's linear-time algorithm instead of repeated logarithmic insertion.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Mechanism bullets cover bottom-up heap construction, topological graph bulk initialization, sparse dynamic order, exact lookup with adjacency metadata, hashed intersection, and equality-correct discriminating hashes."
+    },
+    {
+      "id": "P037",
+      "section": "Bulk APIs",
+      "source_lines": [
+        231,
+        278
+      ],
+      "idea": "When callers cannot adopt a bulk interface, decode or compute a block internally and cache its outputs for later scalar calls.",
+      "targets": [
+        "references/case-bulk-decode.md#transformation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The transformation retains decoded blocks behind scalar lookup, with complete publication, validation, ownership, and copying considerations."
+    },
+    {
+      "id": "P038",
+      "section": "View types",
+      "source_lines": [
+        280,
+        282
+      ],
+      "idea": "Accept non-owning string, span, and callable views when ownership is not transferred to avoid copies and permit caller-selected storage containers.",
+      "targets": [
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bullets explicitly cover aggregate bool results, borrowed string/span/callable views, caller scratch/context, and the external-versus-encapsulated synchronization decision."
+    },
+    {
+      "id": "P039",
+      "section": "Pre-allocated/pre-computed arguments",
+      "source_lines": [
+        284,
+        313
+      ],
+      "idea": "Allow frequent callers to supply reusable storage or information they already computed, such as a timestamp, to avoid allocation and recomputation.",
+      "targets": [
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bullets explicitly cover aggregate bool results, borrowed string/span/callable views, caller scratch/context, and the external-versus-encapsulated synchronization decision."
+    },
+    {
+      "id": "P040",
+      "section": "Thread-compatible vs. Thread-safe types",
+      "source_lines": [
+        315,
+        319
+      ],
+      "idea": "Prefer external synchronization for generally reusable types when many callers do not need internal locking or already hold appropriate locks.",
+      "targets": [
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bullets explicitly cover aggregate bool results, borrowed string/span/callable views, caller scratch/context, and the external-versus-encapsulated synchronization decision."
+    },
+    {
+      "id": "P041",
+      "section": "Thread-compatible vs. Thread-safe types",
+      "source_lines": [
+        351,
+        351
+      ],
+      "idea": "When synchronization is the normal use case, encapsulate it inside the type so mechanisms such as sharding can evolve without caller changes.",
+      "targets": [
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bullets explicitly cover aggregate bool results, borrowed string/span/callable views, caller scratch/context, and the external-versus-encapsulated synchronization decision."
+    },
+    {
+      "id": "P042",
+      "section": "Algorithmic improvements",
+      "source_lines": [
+        355,
+        355
+      ],
+      "idea": "Prioritize asymptotic improvements and avoid exponential behavior, especially in new code; mature code has fewer such opportunities.",
+      "targets": [
+        "references/algorithm.md#establish-the-real-problem"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The added paragraph explicitly checks avoidable quadratic/exponential growth in new code and contrasts mature systems with fewer remaining opportunities."
+    },
+    {
+      "id": "P043",
+      "section": "Algorithmic improvements",
+      "source_lines": [
+        357,
+        463
+      ],
+      "idea": "Bulk graph initialization in reverse post-order/topological rank order can eliminate repeated incremental cycle-detection/reordering work while still detecting invalid cycles.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Mechanism bullets cover bottom-up heap construction, topological graph bulk initialization, sparse dynamic order, exact lookup with adjacency metadata, hashed intersection, and equality-correct discriminating hashes."
+    },
+    {
+      "id": "P044",
+      "section": "Algorithmic improvements",
+      "source_lines": [
+        465,
+        471
+      ],
+      "idea": "Match graph algorithms to sparsity: linear-space dynamic topological maintenance can replace quadratic representations, remove scale cliffs, and enable broader correctness checking.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Mechanism bullets cover bottom-up heap construction, topological graph bulk initialization, sparse dynamic order, exact lookup with adjacency metadata, hashed intersection, and equality-correct discriminating hashes."
+    },
+    {
+      "id": "P045",
+      "section": "Algorithmic improvements",
+      "source_lines": [
+        488,
+        527
+      ],
+      "idea": "Reconsider whether ordered interval machinery is necessary; hash lookup plus adjacent-block metadata can support coalescing with cheaper lookups.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Mechanism bullets cover bottom-up heap construction, topological graph bulk initialization, sparse dynamic order, exact lookup with adjacency metadata, hashed intersection, and equality-correct discriminating hashes."
+    },
+    {
+      "id": "P046",
+      "section": "Algorithmic improvements",
+      "source_lines": [
+        529,
+        535
+      ],
+      "idea": "Use membership hashing for intersection when sorted order is unnecessary, avoiding sorting costs.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Mechanism bullets cover bottom-up heap construction, topological graph bulk initialization, sparse dynamic order, exact lookup with adjacency metadata, hashed intersection, and equality-correct discriminating hashes."
+    },
+    {
+      "id": "P047",
+      "section": "Algorithmic improvements",
+      "source_lines": [
+        538,
+        610
+      ],
+      "idea": "Hash discriminating semantic fields sufficiently to avoid collision-driven linear behavior, while respecting equality, ordering, and duplicate-insensitivity constraints.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Mechanism bullets cover bottom-up heap construction, topological graph bulk initialization, sparse dynamic order, exact lookup with adjacency metadata, hashed intersection, and equality-correct discriminating hashes."
+    },
+    {
+      "id": "P048",
+      "section": "Better memory representation",
+      "source_lines": [
+        616,
+        616
+      ],
+      "idea": "Optimize memory and cache footprint around common operations to reduce cache misses and shared memory-bus traffic.",
+      "targets": [
+        "references/layout.md#establish-the-access-pattern"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The setup section connects working set and live objects with cache lines, shared memory traffic, and contention that can reverse compact-layout gains."
+    },
+    {
+      "id": "P049",
+      "section": "Compact data structures",
+      "source_lines": [
+        618,
+        620
+      ],
+      "idea": "Use compact representations for hot or numerous objects, while considering increased cache-line contention.",
+      "targets": [
+        "references/layout.md#establish-the-access-pattern"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The setup section connects working set and live objects with cache lines, shared memory traffic, and contention that can reverse compact-layout gains."
+    },
+    {
+      "id": "P050",
+      "section": "Memory layout",
+      "source_lines": [
+        624,
+        626
+      ],
+      "idea": "Reorder differently aligned fields to reduce padding.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P051",
+      "section": "Memory layout",
+      "source_lines": [
+        627,
+        627
+      ],
+      "idea": "Use narrower numeric representations only when the actual value domain fits.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P052",
+      "section": "Memory layout",
+      "source_lines": [
+        628,
+        628
+      ],
+      "idea": "Give enums an appropriately narrow underlying type when a full machine word is unnecessary.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P053",
+      "section": "Memory layout",
+      "source_lines": [
+        629,
+        629
+      ],
+      "idea": "Place fields accessed together close enough to reduce cache lines touched by common operations.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P054",
+      "section": "Memory layout",
+      "source_lines": [
+        630,
+        630
+      ],
+      "idea": "Separate hot read-only data from hot mutable data to avoid write-driven cache invalidation of readers.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P055",
+      "section": "Memory layout",
+      "source_lines": [
+        631,
+        631
+      ],
+      "idea": "Move cold fields to the end, behind indirection, or to separate storage to shrink hot access footprint.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P056",
+      "section": "Memory layout",
+      "source_lines": [
+        632,
+        632
+      ],
+      "idea": "Use packed bit/byte encodings only for substantial gains behind tested encapsulation; benchmark access cost and watch under-alignment.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P057",
+      "section": "Indices instead of pointers",
+      "source_lines": [
+        634,
+        636
+      ],
+      "idea": "Replace pointer-rich references with bounded integer indices into contiguous storage when smaller indices suffice.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P058",
+      "section": "Batched storage",
+      "source_lines": [
+        638,
+        644
+      ],
+      "idea": "Prefer flat or fixed-chunk storage over one allocation per element to improve locality, reduce allocator overhead, and retain useful asymptotic behavior.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P059",
+      "section": "Inlined storage",
+      "source_lines": [
+        646,
+        648
+      ],
+      "idea": "Use inline capacity for usually small containers, especially repeatedly created temporaries or many simultaneously live instances.",
+      "targets": [
+        "references/layout.md#choose-the-representation",
+        "references/case-small-containers.md#transformation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: layout explains common-case inline capacity; the small-container case models avoided allocation against live-instance count, N, sizeof(T), padding, and outliers."
+    },
+    {
+      "id": "P060",
+      "section": "Inlined storage",
+      "source_lines": [
+        650,
+        650
+      ],
+      "idea": "Account for the base-object footprint of inline storage; large elements can make it a poor choice.",
+      "targets": [
+        "references/layout.md#choose-the-representation",
+        "references/case-small-containers.md#when-the-direction-reverses"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: layout and the case explicitly reject excess inline capacity for large elements, frequent moves, predominantly large containers, or sparse live-instance occupancy."
+    },
+    {
+      "id": "P061",
+      "section": "Unnecessarily nested maps",
+      "source_lines": [
+        652,
+        669
+      ],
+      "idea": "Flatten unnecessarily nested maps into composite keys to reduce lookup, allocation, and cache costs; views and pointers may avoid copied keys and values when lifetimes permit.",
+      "targets": [
+        "references/case-nested-map.md#flatten-small-independent-groups"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The paragraph explains removed inner-container metadata/allocations and traversal, then separately identifies borrowed keys and values with their lifetime obligations."
+    },
+    {
+      "id": "P062",
+      "section": "Unnecessarily nested maps",
+      "source_lines": [
+        671,
+        675
+      ],
+      "idea": "Keep or introduce nesting when a large repeated prefix would otherwise be duplicated and same-prefix accesses can share work.",
+      "targets": [
+        "references/case-nested-map.md#nest-repeated-large-keys"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The reverse transformation shares a long repeated key and outer lookup; the storage model and workload conditions explain why nesting can win."
+    },
+    {
+      "id": "P063",
+      "section": "Arenas",
+      "source_lines": [
+        677,
+        679
+      ],
+      "idea": "Arena allocation can pack related objects, amortize allocation/destruction, and benefit from an appropriate initial size, especially for complex object graphs.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Use arenas for common lifetimes explicitly groups complex subobjects, packs related data, amortizes allocation/cleanup, and chooses an initial block size."
+    },
+    {
+      "id": "P064",
+      "section": "Arenas",
+      "source_lines": [
+        681,
+        681
+      ],
+      "idea": "Align arena and object lifetimes; short-lived objects retained by a long-lived arena can bloat memory.",
+      "targets": [
+        "references/protobuf.md#copies-and-ownership"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The arena item explicitly warns that short-lived objects retained in long-lived arenas keep memory live."
+    },
+    {
+      "id": "P065",
+      "section": "Arrays instead of maps",
+      "source_lines": [
+        683,
+        703
+      ],
+      "idea": "Use arrays or vectors for small integer/enum domains or very small maps when their domain and occupancy make this appropriate.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P066",
+      "section": "Bit vectors instead of sets",
+      "source_lines": [
+        705,
+        733
+      ],
+      "idea": "Represent bounded integer sets as bit vectors and implement union/intersection with word-level boolean operations.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P067",
+      "section": "Bit vectors instead of sets",
+      "source_lines": [
+        751,
+        768
+      ],
+      "idea": "Assign dense IDs and use a bit matrix for pairwise reachability instead of nested pointer-keyed hash sets when the domain size is suitable.",
+      "targets": [
+        "references/layout.md#choose-the-representation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specific bullets address field packing/alignment/narrow types, hot/cold/mutable placement, handles and contiguous/chunk storage, inline capacity costs, bounded arrays, bitsets, and dense reachability matrices."
+    },
+    {
+      "id": "P068",
+      "section": "Reduce allocations",
+      "source_lines": [
+        773,
+        777
+      ],
+      "idea": "Treat allocator time, object initialization/destruction, and scattered cache-line placement as distinct allocation costs.",
+      "targets": [
+        "references/flat-profile.md#choose-a-structural-lead"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Allocation lead lists allocator/GC work, construction/destruction, and scattered memory access as distinct mechanisms."
+    },
+    {
+      "id": "P069",
+      "section": "Reduce allocations",
+      "source_lines": [
+        779,
+        779
+      ],
+      "idea": "Account for runtime-specific allocator/GC behavior: consecutive allocations can remain adjacent in some garbage-collected runtimes.",
+      "targets": [
+        "references/allocation.md#establish-the-lifetime-and-cost"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The cost paragraph explicitly says some GC runtimes place consecutive objects contiguously."
+    },
+    {
+      "id": "P070",
+      "section": "Avoid unnecessary allocations",
+      "source_lines": [
+        783,
+        810
+      ],
+      "idea": "Share immutable empty/default state rather than allocate an equivalent object for every instance.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Avoid creating a redundant object shares immutable empty/default objects without permitting mutation."
+    },
+    {
+      "id": "P071",
+      "section": "Avoid unnecessary allocations",
+      "source_lines": [
+        812,
+        852
+      ],
+      "idea": "Reuse statically initialized zero/default storage for the common bounded case, with a correctly sized fallback for larger inputs.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The same bullet uses a static zero buffer and retains a larger-data fallback."
+    },
+    {
+      "id": "P072",
+      "section": "Avoid unnecessary allocations",
+      "source_lines": [
+        854,
+        854
+      ],
+      "idea": "Use stack allocation for scope-bounded lifetimes when object sizes do not create excessive stack frames.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The first bullet prefers scope-bound stack storage only for bounded sizes and warns about large stack frames."
+    },
+    {
+      "id": "P073",
+      "section": "Resize or reserve containers",
+      "source_lines": [
+        858,
+        885
+      ],
+      "idea": "Reserve or size a container once using known or expected final size to avoid repeated growth and per-append overhead.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Pre-size once reserves a known or credible expected capacity; the next bullet sizes actual initialized elements for indexed filling."
+    },
+    {
+      "id": "P074",
+      "section": "Resize or reserve containers",
+      "source_lines": [
+        887,
+        887
+      ],
+      "idea": "Do not reserve/resize one element at a time; defeating geometric growth can create quadratic behavior.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Pre-size once explicitly warns that one-extra-unit reservation defeats geometric growth and can become quadratic."
+    },
+    {
+      "id": "P075",
+      "section": "Resize or reserve containers",
+      "source_lines": [
+        887,
+        887
+      ],
+      "idea": "Prefer reserve plus emplacement over resize plus replacement when default construction is expensive.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Distinguish capacity from initialized length chooses reserve plus construction when resize would create expensive elements only to overwrite them."
+    },
+    {
+      "id": "P076",
+      "section": "Avoid copying when possible",
+      "source_lines": [
+        891,
+        891
+      ],
+      "idea": "Move transferable data structures instead of copying them when ownership semantics permit.",
+      "targets": [
+        "references/copy.md#apply-a-concrete-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Ownership-transfer bullet chooses an effective move when the previous owner no longer needs the value and preserves cleanup/later-use behavior."
+    },
+    {
+      "id": "P077",
+      "section": "Avoid copying when possible",
+      "source_lines": [
+        892,
+        892
+      ],
+      "idea": "Use references, pointers, or indices in transient selection structures when source lifetimes are sufficient; sort indices instead of large objects to reduce movement.",
+      "targets": [
+        "references/copy.md#apply-a-concrete-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Separate bullets borrow existing objects for transient maps and sort index/reference permutations while protecting lifetime and ordering."
+    },
+    {
+      "id": "P078",
+      "section": "Avoid copying when possible",
+      "source_lines": [
+        894,
+        906
+      ],
+      "idea": "Remove avoidable boundary copies, including extra copies of received large payloads.",
+      "targets": [
+        "references/copy.md#apply-a-concrete-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Intermediate-buffer bullet receives or decodes into the eventual owner where supported and removes representation round trips."
+    },
+    {
+      "id": "P079",
+      "section": "Avoid copying when possible",
+      "source_lines": [
+        921,
+        943
+      ],
+      "idea": "Avoid stable-sort overhead when stability is unnecessary or the required ordering can be encoded explicitly with a tie-breaker.",
+      "targets": [
+        "references/copy.md#apply-a-concrete-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Stable-sort bullet requires stability to be unnecessary or reproduced with an explicit tie-breaker and cites the payload-offset mechanism."
+    },
+    {
+      "id": "P080",
+      "section": "Reuse temporary objects",
+      "source_lines": [
+        948,
+        978
+      ],
+      "idea": "Hoist reusable temporary objects out of loops to avoid repeated construction, destruction, and growth that the compiler cannot safely eliminate.",
+      "targets": [
+        "references/case-scratch-reuse.md#transformation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The pseudocode and following paragraphs hoist storage, reset logical state, preserve failure/determinism behavior, and limit returned-view lifetime."
+    },
+    {
+      "id": "P081",
+      "section": "Reuse temporary objects",
+      "source_lines": [
+        980,
+        1007
+      ],
+      "idea": "Clear and reuse protocol-buffer storage across loop iterations instead of destroying and reconstructing each message.",
+      "targets": [
+        "references/case-scratch-reuse.md#transformation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The pseudocode and following paragraphs hoist storage, reset logical state, preserve failure/determinism behavior, and limit returned-view lifetime."
+    },
+    {
+      "id": "P082",
+      "section": "Reuse temporary objects",
+      "source_lines": [
+        1009,
+        1033
+      ],
+      "idea": "Expose caller-owned serialization scratch storage and return a lifetime-bounded view to reuse string capacity.",
+      "targets": [
+        "references/case-scratch-reuse.md#transformation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The pseudocode and following paragraphs hoist storage, reset logical state, preserve failure/determinism behavior, and limit returned-view lifetime."
+    },
+    {
+      "id": "P083",
+      "section": "Reuse temporary objects",
+      "source_lines": [
+        1036,
+        1036
+      ],
+      "idea": "Periodically reconstruct reused containers after exceptional growth to limit retained peak capacity and reinitialization costs.",
+      "targets": [
+        "references/case-scratch-reuse.md#when-the-direction-reverses"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The reversal section covers peak retained capacity, worker multiplication, reset cost, and periodic or size-triggered reconstruction."
+    },
+    {
+      "id": "P084",
+      "section": "Avoid unnecessary work",
+      "source_lines": [
+        1040,
+        1040
+      ],
+      "idea": "Eliminate unnecessary computation by common-case specialization, precomputation, deferral, and moving work to less frequent execution sites.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Distinct bullets implement common-case guards, precomputation, hoisting, deferred work, specialization, and cached derived results."
+    },
+    {
+      "id": "P085",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1044,
+        1044
+      ],
+      "idea": "Separate common simple cases from expensive general handling without imposing substantial regressions on uncommon inputs.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Cover a useful common case requires cheap guards and a correct fallback; the validation section measures fallback and adverse inputs."
+    },
+    {
+      "id": "P086",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1046,
+        1110
+      ],
+      "idea": "Extend a bulk fast path to handle common scalar tails so harmless remainder lengths do not unnecessarily trigger general fallback.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The common-case bullet explicitly scans ASCII tail bytes before generic UTF-8 processing."
+    },
+    {
+      "id": "P087",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1113,
+        1158
+      ],
+      "idea": "Check shrink/in-place-growth cases before constructing general allocation and move transaction machinery.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: the common-case bullet explicitly checks shrinking/in-capacity growth before constructing allocation/move transaction machinery."
+    },
+    {
+      "id": "P088",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1160,
+        1230
+      ],
+      "idea": "Specialize common small fixed arities and bounded dimensions, with explicit overflow/range guards and a general fallback.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Common small tensor ranks are guarded by overflow/range checks and retain the general fallback."
+    },
+    {
+      "id": "P089",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1232,
+        1300
+      ],
+      "idea": "A narrower inlined fast path can outperform a broader one by reducing code size and instruction-cache pressure.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: First bullet keeps one-byte varints inline and explains why adding another fast case at every caller can cost more instruction space than saved calls."
+    },
+    {
+      "id": "P090",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1302,
+        1349
+      ],
+      "idea": "Maintain a cheap summary flag under encapsulated mutations to skip work over untouched or all-zero state.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Reject cheaply uses an encapsulated any-errors flag before merging an entire array."
+    },
+    {
+      "id": "P091",
+      "section": "Fast paths for common cases",
+      "source_lines": [
+        1351,
+        1397
+      ],
+      "idea": "Use a cheap rejection filter, such as the first input byte, before expensive hashing or full matching; retain a correct fallback.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Reject cheaply uses a first-byte filter before hashing and requires no false negatives."
+    },
+    {
+      "id": "P092",
+      "section": "Precompute expensive information once",
+      "source_lines": [
+        1401,
+        1449
+      ],
+      "idea": "Precompute frequently tested properties and composite flags so normal execution can bypass repeated classifications.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Precompute stable properties stores node-kind bits and updates derived state on every relevant mutation."
+    },
+    {
+      "id": "P093",
+      "section": "Precompute expensive information once",
+      "source_lines": [
+        1451,
+        1489
+      ],
+      "idea": "Replace repeated expensive transforms over a small finite domain with a precomputed lookup table.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Precompute stable properties explicitly includes a small table for a finite-domain transformation."
+    },
+    {
+      "id": "P094",
+      "section": "Precompute expensive information once",
+      "source_lines": [
+        1491,
+        1491
+      ],
+      "idea": "Validate malformed input once at module boundaries instead of repeating equivalent internal checks, relying on maintained internal invariants.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Validate at a boundary establishes a trusted internal invariant before removing repeated checks and preserves release enforcement and observable errors."
+    },
+    {
+      "id": "P095",
+      "section": "Move expensive computations outside loops",
+      "source_lines": [
+        1495,
+        1509
+      ],
+      "idea": "Hoist stable loop bounds, metadata access, and buffer pointers out of hot loops when semantics permit.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Hoist loop invariants lists bounds, metadata, virtual getters, pointers, and spans and conditions movement on stability/side effects."
+    },
+    {
+      "id": "P096",
+      "section": "Defer expensive computation",
+      "source_lines": [
+        1513,
+        1538
+      ],
+      "idea": "Test cheap relevance conditions before computing expensive values needed by only some branches.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Defer until used calls subsharding only after matching the relevant operand."
+    },
+    {
+      "id": "P097",
+      "section": "Defer expensive computation",
+      "source_lines": [
+        1540,
+        1542
+      ],
+      "idea": "Compute infrequently read statistics on demand instead of updating them on every hot operation when the contract permits.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: On-demand aggregation replaces hot updates only with an explicit snapshot/history and consistency contract."
+    },
+    {
+      "id": "P098",
+      "section": "Defer expensive computation",
+      "source_lines": [
+        1544,
+        1556
+      ],
+      "idea": "Size initial pools for likely use and defer uncommon growth rather than eagerly constructing an oversized capacity.",
+      "targets": [
+        "references/allocation.md#apply-a-lifecycle-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Match initialization to demand starts a realistic small pool and grows when required; pre-size once rejects gross uncommon-size allocation."
+    },
+    {
+      "id": "P099",
+      "section": "Defer expensive computation",
+      "source_lines": [
+        1558,
+        1562
+      ],
+      "idea": "Choose evaluation order by the ability to eliminate later work, not by the apparent size of the first input; a superset search can make subset searches unnecessary.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The work-order bullet explicitly describes evaluating a superset first to eliminate a subset search."
+    },
+    {
+      "id": "P100",
+      "section": "Specialize code",
+      "source_lines": [
+        1566,
+        1566
+      ],
+      "idea": "Replace unnecessary generality at measured performance-sensitive call sites with a constrained implementation.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specialize the actual requirement replaces full generic operations only under proven constraints and retains semantic fallbacks."
+    },
+    {
+      "id": "P101",
+      "section": "Specialize code",
+      "source_lines": [
+        1568,
+        1689
+      ],
+      "idea": "Specialize numeric formatting for the formats and values actually needed, bypass redundant escaping under explicit guarantees, reuse scratch buffers, and retain a general fallback.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Re-read specialization bullet: common integers/special values use direct paths, scratch is reused, escaping is skipped only under a format proof, and precision/encoding retain a general fallback."
+    },
+    {
+      "id": "P102",
+      "section": "Specialize code",
+      "source_lines": [
+        1691,
+        1769
+      ],
+      "idea": "Use call-site constants to select specialized out-of-line helpers and avoid repeatedly materializing constant arguments in widespread inline code.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The template/runtime bullet explicitly describes a few call-site-constant wrappers shrinking repeated argument setup."
+    },
+    {
+      "id": "P103",
+      "section": "Specialize code",
+      "source_lines": [
+        1771,
+        1808
+      ],
+      "idea": "Recognize a provably simpler pattern form during setup and replace regular-expression evaluation with prefix matching.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Specialization replaces a proven prefix-only regex with prefix comparison while preserving matching semantics."
+    },
+    {
+      "id": "P104",
+      "section": "Specialize code",
+      "source_lines": [
+        1810,
+        1883
+      ],
+      "idea": "Use direct concatenation and constrained formatting for known layouts such as IP/port strings rather than general printf-style formatting when semantics are preserved.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: re-read final specialization paragraph, which explicitly chooses direct concatenation/appending for known pieces instead of a general formatting parser."
+    },
+    {
+      "id": "P105",
+      "section": "Use caching to avoid repeated work",
+      "source_lines": [
+        1887,
+        1922
+      ],
+      "idea": "Cache expensive parsing/derived metadata using an already available content fingerprint to avoid repeated serialization/parsing and key construction.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Cache repeated expensive results reuses parsed metadata with stable precomputed keys/fingerprints and includes collision, invalidation, memory, and concurrency obligations."
+    },
+    {
+      "id": "P106",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        1926,
+        1926
+      ],
+      "idea": "Only lower abstraction levels after profile evidence; inspect source-annotated assembly to see whether compiler optimization and size/speed choices are inadequate.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism",
+        "references/code-footprint.md#establish-where-code-multiplies"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Compiler-facts bullet requires evidence of poor generated code; code-footprint setup inspects optimized assembly and symbol/source attribution before changing abstraction."
+    },
+    {
+      "id": "P107",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        1930,
+        1930
+      ],
+      "idea": "Avoid unnecessary calls in hot functions when call presence forces expensive stack-frame setup.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: re-read final compiler-facts bullet, which explicitly removes unnecessary hot calls and resulting stack-frame setup."
+    },
+    {
+      "id": "P108",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        1931,
+        1931
+      ],
+      "idea": "Move rare slow paths into separate tail-called functions when call and lifetime rules permit.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Compiler-facts bullet isolates slow paths in separate potentially tail-called functions while preserving lifetime and safety."
+    },
+    {
+      "id": "P109",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        1932,
+        1932
+      ],
+      "idea": "Copy small repeatedly used data into local variables to expose non-aliasing and improve register allocation or auto-vectorization.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Re-read compiler-facts bullet: local small-state copies clarify aliasing and improve register allocation/autovectorization."
+    },
+    {
+      "id": "P110",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        1933,
+        2025
+      ],
+      "idea": "Consider measured manual unrolling of very hot loops while preserving scalar remainder handling and accounting for code growth.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Compiler-output bullet considers CRC/hot-loop unrolling, preserves unsupported-target/tail fallback, and the validation section measures code growth."
+    },
+    {
+      "id": "P111",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        1935,
+        1962
+      ],
+      "idea": "Use simpler internal representation such as validated raw array pointers or trivial lifetime machinery when abstraction metadata demonstrably impedes optimization.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: re-read final compiler-facts bullet, which exposes equivalent defaulted lifetime operations and bounded internal pointers instead of repeated wrappers only when generated-code evidence warrants it."
+    },
+    {
+      "id": "P112",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        2027,
+        2091
+      ],
+      "idea": "Use input structure to reduce scanned bytes, such as searching known suffix delimiters backwards to skip a long delimiter-free prefix.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Re-read specialization bullet explicitly scans suffix delimiters backwards to skip a long delimiter-free prefix."
+    },
+    {
+      "id": "P113",
+      "section": "Make the compiler’s job easier",
+      "source_lines": [
+        2093,
+        2131
+      ],
+      "idea": "Cold fatal-diagnostic machinery can force setup costs in a hot inline helper; changing diagnostic placement or strength requires preserving the intended release-time correctness contract.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Final bullet explains that rare fatal branches can alter frames/optimization and requires preserving release behavior when considering debug-only diagnostics."
+    },
+    {
+      "id": "P114",
+      "section": "Reduce stats collection costs",
+      "source_lines": [
+        2135,
+        2135
+      ],
+      "idea": "Balance diagnostic value against the runtime cost of maintaining statistics and behavioral information.",
+      "targets": [
+        "references/observability.md#establish-cost-and-purpose"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The setup identifies users, exact/rare event requirements, observation interval, and cost relative to the event."
+    },
+    {
+      "id": "P115",
+      "section": "Reduce stats collection costs",
+      "source_lines": [
+        2137,
+        2209
+      ],
+      "idea": "Remove statistics that no longer provide useful information instead of indefinitely paying their update cost.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: First bullet removes unused stats/logs while preserving required alarms, audit records, enforcement, and consumed metrics."
+    },
+    {
+      "id": "P116",
+      "section": "Reduce stats collection costs",
+      "source_lines": [
+        2211,
+        2232
+      ],
+      "idea": "Maintain detailed statistics for a representative sample of events rather than touching many counters and histograms on every event.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Sampling bullet limits expensive event properties and histogram updates to a suitable population and preserves weighting and event coverage."
+    },
+    {
+      "id": "P117",
+      "section": "Reduce stats collection costs",
+      "source_lines": [
+        2213,
+        2236
+      ],
+      "idea": "Revisit sampling rates as workload costs and capacity needs change.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Sampling rate is chosen from required precision and event coverage and may be reduced only while the information remains useful."
+    },
+    {
+      "id": "P118",
+      "section": "Reduce stats collection costs",
+      "source_lines": [
+        2234,
+        2304
+      ],
+      "idea": "Make sampling decisions cheap, for example with suitable power-of-two periods, and update expensive execution statistics only for sampled events.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Two bullets combine a cheap power-of-two decision with sampled expensive clocks and downstream histogram updates."
+    },
+    {
+      "id": "P119",
+      "section": "Reduce stats collection costs",
+      "source_lines": [
+        2247,
+        2256
+      ],
+      "idea": "Keep expensive measurement setup outside the interval being measured when necessary to avoid contaminating the timing result.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The measurement-overhead bullet explicitly reads sampled thread CPU information before starting wall-time measurement."
+    },
+    {
+      "id": "P120",
+      "section": "Avoid logging on hot code paths",
+      "source_lines": [
+        2318,
+        2347
+      ],
+      "idea": "Disabled logging still costs loads, comparisons, code footprint, and optimization freedom; remove unjustified hot-path logging.",
+      "targets": [
+        "references/observability.md#establish-cost-and-purpose"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Disabled-level checks still load/compare and can inhibit optimization or enlarge frames/generated code."
+    },
+    {
+      "id": "P121",
+      "section": "Avoid logging on hot code paths",
+      "source_lines": [
+        2349,
+        2506
+      ],
+      "idea": "Compute logging-enabled state once outside repeated work and pass it to helper routines when a stable decision over that scope is acceptable.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Logging check bullet hoists or passes configuration decisions with an explicit snapshot-validity interval."
+    },
+    {
+      "id": "P122",
+      "section": "Code size considerations",
+      "source_lines": [
+        2510,
+        2512
+      ],
+      "idea": "Track compile/link time, binary footprint, memory, instruction-cache, and branch-predictor effects; widely reused low-level/template code amplifies generated-size costs.",
+      "targets": [
+        "references/code-footprint.md#establish-where-code-multiplies"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Setup lists call-site/template multiplication, binary/memory size, compile/link time, instruction-cache pressure, and branch-prediction structures."
+    },
+    {
+      "id": "P123",
+      "section": "Trim commonly inlined code",
+      "source_lines": [
+        2516,
+        2557
+      ],
+      "idea": "Keep frequent inline success checks minimal: inspect success directly and outline complex failure formatting instead of constructing comparison objects at every call site.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Small hot check and success-path bullets directly test status, share rare failure formatting, and avoid an OK comparison object."
+    },
+    {
+      "id": "P124",
+      "section": "Trim commonly inlined code",
+      "source_lines": [
+        2559,
+        2564
+      ],
+      "idea": "Avoid constructing, destroying, or inlining rich error-builder machinery on success paths that do not need it.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Successful-path bullet defers rich builders and their destructors and describes a lightweight macro adapter."
+    },
+    {
+      "id": "P125",
+      "section": "Trim commonly inlined code",
+      "source_lines": [
+        2566,
+        2639
+      ],
+      "idea": "Share cold formatting and avoid needless lifetime machinery; cleanup omission is valid only when the established path terminates the process.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Cleanup bullet permits omission only before assured fatal termination without unwinding and names exceptions, callbacks, and tests as counterexamples."
+    },
+    {
+      "id": "P126",
+      "section": "Inline with care",
+      "source_lines": [
+        2643,
+        2649
+      ],
+      "idea": "Inline only when the runtime benefit warrants replicated code; initialization/registration/error paths are common candidates for outlining.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Inline-deliberately bullet distinguishes tiny hot helpers from long, registration, and rare-error paths and uses generated results to justify noinline."
+    },
+    {
+      "id": "P127",
+      "section": "Inline with care",
+      "source_lines": [
+        2651,
+        2729
+      ],
+      "idea": "Retain a small common encoding case inline and share uncommon multi-byte encoding out of line.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Small-hot-check bullet uses one-byte varints with rare multi-byte work shared out of line."
+    },
+    {
+      "id": "P128",
+      "section": "Inline with care",
+      "source_lines": [
+        2731,
+        2771
+      ],
+      "idea": "Share type-independent routines and move allocation/deallocation or other uncommon heavy operations out of line, using noinline judiciously.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Small-hot-check and type-independent-work bullets outline allocation/growth/string creation and share type-independent work using supported noinline controls when justified."
+    },
+    {
+      "id": "P129",
+      "section": "Inline with care",
+      "source_lines": [
+        2773,
+        2820
+      ],
+      "idea": "Provide narrow argument overloads with out-of-line conversion to avoid repeating temporary string construction at many call sites.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Common-conversions bullet centralizes owning-string construction in a character-pointer/literal overload while preserving overload and lifetime semantics."
+    },
+    {
+      "id": "P130",
+      "section": "Reduce template instantiations",
+      "source_lines": [
+        2824,
+        2855
+      ],
+      "idea": "Replace a template parameter with a runtime argument when its specialization benefit is trivial relative to duplicated routine bodies.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Template/runtime bullet replaces a template parameter with a runtime parameter when it merely selects a small constant but duplicates a large body."
+    },
+    {
+      "id": "P131",
+      "section": "Reduce template instantiations",
+      "source_lines": [
+        2857,
+        2885
+      ],
+      "idea": "Move bulky common construction into a non-template shared base or helper.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Type-independent implementation bullet moves bulky template construction to a non-templated helper/base."
+    },
+    {
+      "id": "P132",
+      "section": "Reduce template instantiations",
+      "source_lines": [
+        2859,
+        2859
+      ],
+      "idea": "Factor independent template dimensions to replace Cartesian-product instantiation growth with separately specialized components.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The same bullet explicitly factors independent T/device/rank work into separate instantiation families."
+    },
+    {
+      "id": "P133",
+      "section": "Reduce template instantiations",
+      "source_lines": [
+        2887,
+        2891
+      ],
+      "idea": "Extract type-independent template work into shared non-inlined functions and separate slow paths.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Shared type-independent work and outlined rare paths reduce repeated template code."
+    },
+    {
+      "id": "P134",
+      "section": "Reduce container operations",
+      "source_lines": [
+        2895,
+        2934
+      ],
+      "idea": "Represent repeated container initialization as data plus a bulk operation instead of many separately expanded insertion call sites.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The storage-preparation bullet recommends range/bulk insertion instead of separately expanded repeated operations and mentions generated code."
+    },
+    {
+      "id": "P135",
+      "section": "Reduce container operations",
+      "source_lines": [
+        2936,
+        2949
+      ],
+      "idea": "Move large routines with heavy container operations out of headers when inlining provides no meaningful runtime benefit.",
+      "targets": [
+        "references/code-footprint.md#apply-a-measured-separation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Container-operations bullet explicitly reconsiders inlining a large routine merely because it uses inline-storage containers."
+    },
+    {
+      "id": "P136",
+      "section": "Exploit parallelism",
+      "source_lines": [
+        2956,
+        2976
+      ],
+      "idea": "Parallelize independent expensive items and batch them coarsely enough to amortize scheduling overhead.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The scheduling bullet groups independent items to amortize task costs and chooses grain size using CPU, bandwidth, balance, and completion overhead."
+    },
+    {
+      "id": "P137",
+      "section": "Exploit parallelism",
+      "source_lines": [
+        2978,
+        3006
+      ],
+      "idea": "Separate scheduling, waiting for all subtasks, and result/error collection so parallel work remains complete and results can be combined safely.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: the revised parallel-batch bullet explicitly schedules, waits, and then collects results/errors; it prohibits returning while unowned tasks still access local state."
+    },
+    {
+      "id": "P138",
+      "section": "Exploit parallelism",
+      "source_lines": [
+        3008,
+        3008
+      ],
+      "idea": "Measure system-wide parallelization effects; lack of spare CPU or saturated memory bandwidth can eliminate gains or cause regressions.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Parallel-batch bullet states extra threads can hurt without spare cores or bandwidth, with total CPU and bandwidth evidence required by setup."
+    },
+    {
+      "id": "P139",
+      "section": "Amortize lock acquisition",
+      "source_lines": [
+        3012,
+        3055
+      ],
+      "idea": "Acquire a lock once for a batch or recursive operation and use locked helpers, provided the longer hold time does not increase contention.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The locking bullet acquires one lock for a bounded group/tree, uses a locked helper, and rejects batches that increase contention or unfairness."
+    },
+    {
+      "id": "P140",
+      "section": "Keep critical sections short",
+      "source_lines": [
+        3059,
+        3094
+      ],
+      "idea": "Move expensive work, especially RPCs and file access, outside critical sections; snapshot required state and decisions while protected.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Protected-work bullet moves RPC/file/expensive work outside the lock after snapshotting or claiming state under a consistency protocol."
+    },
+    {
+      "id": "P141",
+      "section": "Keep critical sections short",
+      "source_lines": [
+        3061,
+        3066
+      ],
+      "idea": "Reduce cache lines and TLB footprint touched inside a critical section by precomputing and co-locating the needed metadata.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The same bullet uses precomputed node metadata and compact edge data to reduce cache/TLB traffic in the critical section."
+    },
+    {
+      "id": "P142",
+      "section": "Keep critical sections short",
+      "source_lines": [
+        3096,
+        3096
+      ],
+      "idea": "Account for destructor order under scoped locks; arrange expensive destruction after unlock when lifetime and synchronization rules allow it.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Destructor-scope bullet explains creation order versus unlock and permits earlier declaration/inner lock scope only when cleanup synchronization is valid."
+    },
+    {
+      "id": "P143",
+      "section": "Reduce contention by sharding",
+      "source_lines": [
+        3100,
+        3146
+      ],
+      "idea": "Shard a contended structure with per-shard locks only when cross-shard invariants do not require a single atomic operation.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Shard-independent-state bullet preserves atomic cross-shard invariants unless an explicit protocol is introduced and checks skew/overhead."
+    },
+    {
+      "id": "P144",
+      "section": "Reduce contention by sharding",
+      "source_lines": [
+        3148,
+        3148
+      ],
+      "idea": "Consider an established concurrent hash-map abstraction when the protected structure is a map.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Sharding bullet offers an appropriate concurrent map as an established abstraction."
+    },
+    {
+      "id": "P145",
+      "section": "Reduce contention by sharding",
+      "source_lines": [
+        3150,
+        3174
+      ],
+      "idea": "Do not consume the same hash entropy for shard selection and the inner hash table; use independent mixing or domain separation to avoid skew.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Hash-entropy bullet explains shard-fixed bits, independently mixed keys/hashes, identity-like rehash risks, and distribution verification."
+    },
+    {
+      "id": "P146",
+      "section": "SIMD Instructions",
+      "source_lines": [
+        3213,
+        3213
+      ],
+      "idea": "Evaluate SIMD processing of multiple items when the workload and CPU facilities support it.",
+      "targets": [
+        "references/simd.md#establish-the-legal-operation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The card tests target SIMD capability, data/layout dependencies, bandwidth limits, and small-input setup/tails before grouping operations."
+    },
+    {
+      "id": "P147",
+      "section": "Reduce false sharing",
+      "source_lines": [
+        3217,
+        3259
+      ],
+      "idea": "Separate independently mutated or read-mostly data across cache lines when contention evidence justifies padding; measure the larger object footprint.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Cache-line bullet distinguishes writer/writer and mutable/read-mostly sharing and requires evidence before padding increases every object's footprint."
+    },
+    {
+      "id": "P148",
+      "section": "Reduce frequency of context switches",
+      "source_lines": [
+        3263,
+        3278
+      ],
+      "idea": "Execute sufficiently small work inline rather than paying worker-pool scheduling and context-switch overhead.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The scheduling bullet executes small work inline when setup and context-switch costs dominate."
+    },
+    {
+      "id": "P149",
+      "section": "Use buffered channels for pipelining",
+      "source_lines": [
+        3280,
+        3282
+      ],
+      "idea": "Use buffered channels to decouple pipeline stages; unbuffered rendezvous is appropriate for synchronization but can limit throughput-oriented parallelism.",
+      "targets": [
+        "references/batching.md#apply-a-concrete-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The pipeline bullet distinguishes buffering for overlap from required rendezvous synchronization and preserves bounded backpressure."
+    },
+    {
+      "id": "P150",
+      "section": "Consider lock-free approaches",
+      "source_lines": [
+        3286,
+        3290
+      ],
+      "idea": "Consider proven lock-free abstractions for suitable read-heavy workloads; prefer them over ad hoc direct atomic manipulation.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Established lock-free abstraction bullet identifies read-heavy workloads, coordination cost, and the need for complete correctness rather than ad hoc atomics."
+    },
+    {
+      "id": "P151",
+      "section": "Consider lock-free approaches",
+      "source_lines": [
+        3292,
+        3313
+      ],
+      "idea": "Lock-free read paths still need a safe reclamation protocol, such as reader epochs and deferred garbage collection of removed entries.",
+      "targets": [
+        "references/synchronization.md#apply-a-targeted-change"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Lock-free bullet explicitly requires reader epochs and reclamation of retired entries."
+    },
+    {
+      "id": "P152",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3317,
+        3390
+      ],
+      "idea": "Use protobuf for serialization needs, not merely convenient debugging/copy APIs; a computation-oriented flat representation can avoid CPU, memory, and generated-code costs.",
+      "targets": [
+        "references/protobuf.md#representation-and-schema"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Numbered schema decisions cover serialization need, hierarchy overhead, small tag allocation, integer distributions, packed numeric fields and binary-versus-text semantics."
+    },
+    {
+      "id": "P153",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3392,
+        3418
+      ],
+      "idea": "Avoid unnecessary nested message layers that add allocation, indirection, tags, lengths, generated code, and repeated traversal costs.",
+      "targets": [
+        "references/protobuf.md#representation-and-schema"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Numbered schema decisions cover serialization need, hierarchy overhead, small tag allocation, integer distributions, packed numeric fields and binary-versus-text semantics."
+    },
+    {
+      "id": "P154",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3420,
+        3424
+      ],
+      "idea": "Assign small field numbers to frequent fields and preserve room for future hot fields when designing new schemas.",
+      "targets": [
+        "references/protobuf.md#representation-and-schema"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Numbered schema decisions cover serialization need, hierarchy overhead, small tag allocation, integer distributions, packed numeric fields and binary-versus-text semantics."
+    },
+    {
+      "id": "P155",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3426,
+        3430
+      ],
+      "idea": "Choose integer wire types from value distributions: small nonnegative values favor varints, frequently negative values favor sint, and large/hash-like values often favor fixed width.",
+      "targets": [
+        "references/protobuf.md#representation-and-schema"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Numbered schema decisions cover serialization need, hierarchy overhead, small tag allocation, integer distributions, packed numeric fields and binary-versus-text semantics."
+    },
+    {
+      "id": "P156",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3432,
+        3440
+      ],
+      "idea": "Use packed repeated numeric fields, recognizing proto2 opt-in versus proto3 defaults; fixed-width packed data exposes element counts and total lengths without per-element decoding.",
+      "targets": [
+        "references/protobuf.md#representation-and-schema"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Numbered schema decisions cover serialization need, hierarchy overhead, small tag allocation, integer distributions, packed numeric fields and binary-versus-text semantics."
+    },
+    {
+      "id": "P157",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3442,
+        3444
+      ],
+      "idea": "Represent arbitrary binary payloads with bytes rather than text strings to preserve the correct semantics and avoid unnecessary UTF-8 validation.",
+      "targets": [
+        "references/protobuf.md#representation-and-schema"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Numbered schema decisions cover serialization need, hierarchy overhead, small tag allocation, integer distributions, packed numeric fields and binary-versus-text semantics."
+    },
+    {
+      "id": "P158",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3446,
+        3459
+      ],
+      "idea": "Where supported, view/aliasing parsing can avoid large-field copies, but the serialized backing storage must outlive every aliased message access.",
+      "targets": [
+        "references/protobuf.md#copies-and-ownership"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: View and Cord items explicitly distinguish accessor type from true aliasing, require backing lifetime, and qualify public implementation support and payload-dependent benefits."
+    },
+    {
+      "id": "P159",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3461,
+        3472
+      ],
+      "idea": "Evaluate Cord-like shared/tree storage for large payloads and Cord-to-Cord parsing, but benchmark actual field-length distributions and access patterns.",
+      "targets": [
+        "references/protobuf.md#copies-and-ownership"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: View and Cord items explicitly distinguish accessor type from true aliasing, require backing lifetime, and qualify public implementation support and payload-dependent benefits."
+    },
+    {
+      "id": "P160",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3474,
+        3478
+      ],
+      "idea": "Use C++ protobuf arenas to amortize heap allocation and destruction of message/string subobjects; a stack-allocated root does not eliminate their heap costs.",
+      "targets": [
+        "references/protobuf.md#copies-and-ownership"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Re-read corrected arena item: a stack root can still allocate submessages/strings on the heap; the item describes amortized allocation, bulk reclamation, and lifetime limits."
+    },
+    {
+      "id": "P161",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3480,
+        3482
+      ],
+      "idea": "Keep schema dependency units reasonably small to limit generated-code/linker/build footprint; extensions or Any can reduce hard dependency coupling when appropriate.",
+      "targets": [
+        "references/protobuf.md#retained-state-and-dependency-costs"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Items cover schema/linker dependencies, serialized retention, native map tradeoffs, subset parsing with unknown-field handling, and reusable message state/capacity."
+    },
+    {
+      "id": "P162",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3484,
+        3486
+      ],
+      "idea": "For many long-lived, infrequently accessed messages, consider retaining serialized bytes to reduce in-memory object and cache footprint.",
+      "targets": [
+        "references/protobuf.md#retained-state-and-dependency-costs"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Items cover schema/linker dependencies, serialized retention, native map tradeoffs, subset parsing with unknown-field handling, and reusable message state/capacity."
+    },
+    {
+      "id": "P163",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3488,
+        3503
+      ],
+      "idea": "Benchmark protobuf map overhead; repeated key-value records plus a native in-memory map can separate wire schema from a faster computation representation.",
+      "targets": [
+        "references/protobuf.md#retained-state-and-dependency-costs"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Items cover schema/linker dependencies, serialized retention, native map tradeoffs, subset parsing with unknown-field handling, and reusable message state/capacity."
+    },
+    {
+      "id": "P164",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3505,
+        3526
+      ],
+      "idea": "Use a compatible subset schema to parse only required fields, and discard unknown fields only when their retention is unnecessary.",
+      "targets": [
+        "references/protobuf.md#retained-state-and-dependency-costs"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Items cover schema/linker dependencies, serialized retention, native map tradeoffs, subset parsing with unknown-field handling, and reusable message state/capacity."
+    },
+    {
+      "id": "P165",
+      "section": "Protocol Buffer advice",
+      "source_lines": [
+        3528,
+        3530
+      ],
+      "idea": "Reuse protobuf instances across loop iterations to retain their allocated storage.",
+      "targets": [
+        "references/protobuf.md#retained-state-and-dependency-costs"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Items cover schema/linker dependencies, serialized retention, native map tradeoffs, subset parsing with unknown-field handling, and reusable message state/capacity."
+    },
+    {
+      "id": "P166",
+      "section": "absl::flat\\_hash\\_map (and set)",
+      "source_lines": [
+        3534,
+        3587
+      ],
+      "idea": "Evaluate flat/Swiss-table maps and sets instead of node-heavy standard containers when their semantics fit; historical dense-hash examples illustrate the same locality/allocation mechanism.",
+      "targets": [
+        "references/runtime-cpp.md#public-container-choices"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Container table gives flat/Swiss hash, multi-entry B-tree, and inline vector mechanisms plus stability/size/occupancy constraints; historical hash types are distinguished."
+    },
+    {
+      "id": "P167",
+      "section": "absl::btree\\_map/absl::btree\\_set",
+      "source_lines": [
+        3589,
+        3602
+      ],
+      "idea": "Use multi-entry B-tree nodes for ordered maps/sets to reduce child-pointer overhead and improve locality relative to one-node-per-entry trees.",
+      "targets": [
+        "references/runtime-cpp.md#public-container-choices"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Container table gives flat/Swiss hash, multi-entry B-tree, and inline vector mechanisms plus stability/size/occupancy constraints; historical hash types are distinguished."
+    },
+    {
+      "id": "P168",
+      "section": "util::bitmap::InlinedBitVector",
+      "source_lines": [
+        3604,
+        3628
+      ],
+      "idea": "Inline small bitmaps and traverse set bits directly rather than scanning every candidate bit individually.",
+      "targets": [
+        "references/runtime-cpp.md#source-specific-containers"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Table preserves all five named internal abstractions, their mechanisms, availability caveats, and semantic constraints, including set-bit iteration and 32-bit vector metadata."
+    },
+    {
+      "id": "P169",
+      "section": "absl::InlinedVector",
+      "source_lines": [
+        3630,
+        3657
+      ],
+      "idea": "Choose configurable inline vector capacity from the usually small cardinality to eliminate backing allocations and improve locality.",
+      "targets": [
+        "references/runtime-cpp.md#public-container-choices"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Container table gives flat/Swiss hash, multi-entry B-tree, and inline vector mechanisms plus stability/size/occupancy constraints; historical hash types are distinguished."
+    },
+    {
+      "id": "P170",
+      "section": "gtl::vector32",
+      "source_lines": [
+        3659,
+        3692
+      ],
+      "idea": "A vector with bounded-width size/capacity metadata can reduce aggregate memory when element-count limits are known; expose a view to decouple callers from representation.",
+      "targets": [
+        "references/runtime-cpp.md#source-specific-containers"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Table preserves all five named internal abstractions, their mechanisms, availability caveats, and semantic constraints, including set-bit iteration and 32-bit vector metadata."
+    },
+    {
+      "id": "P171",
+      "section": "gtl::small\\_map",
+      "source_lines": [
+        3694,
+        3709
+      ],
+      "idea": "Use a small inline key-value array with fallback to a general map for mostly small associative collections.",
+      "targets": [
+        "references/runtime-cpp.md#source-specific-containers"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Table preserves all five named internal abstractions, their mechanisms, availability caveats, and semantic constraints, including set-bit iteration and 32-bit vector metadata."
+    },
+    {
+      "id": "P172",
+      "section": "gtl::small\\_ordered\\_set",
+      "source_lines": [
+        3711,
+        3736
+      ],
+      "idea": "Use fixed inline storage with ordered-set/multiset fallback for usually small ordered collections, reducing cache footprint and lock hold time.",
+      "targets": [
+        "references/runtime-cpp.md#source-specific-containers"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Table preserves all five named internal abstractions, their mechanisms, availability caveats, and semantic constraints, including set-bit iteration and 32-bit vector metadata."
+    },
+    {
+      "id": "P173",
+      "section": "gtl::intrusive\\_list",
+      "source_lines": [
+        3738,
+        3758
+      ],
+      "idea": "Embed list links in already-owned elements to avoid separate list-node allocation and indirection when a linked-list access contract suffices.",
+      "targets": [
+        "references/runtime-cpp.md#source-specific-containers"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Table preserves all five named internal abstractions, their mechanisms, availability caveats, and semantic constraints, including set-bit iteration and 32-bit vector metadata."
+    },
+    {
+      "id": "P174",
+      "section": "Limit absl::Status and absl::StatusOr usage",
+      "source_lines": [
+        3762,
+        3802
+      ],
+      "idea": "Avoid rich result wrappers in hot helpers that cannot fail under established invariants; validate preconditions at the appropriate boundary.",
+      "targets": [
+        "references/runtime-cpp.md#error-transport-on-very-hot-paths"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Four explicit choices preserve checked invariants, no-error callbacks, compact result enums, and direct success checks without losing required failures."
+    },
+    {
+      "id": "P175",
+      "section": "Limit absl::Status and absl::StatusOr usage",
+      "source_lines": [
+        3804,
+        3873
+      ],
+      "idea": "Provide a simple callback result variant for hot per-element traversal when callers do not need detailed failure propagation.",
+      "targets": [
+        "references/runtime-cpp.md#error-transport-on-very-hot-paths"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Four explicit choices preserve checked invariants, no-error callbacks, compact result enums, and direct success checks without losing required failures."
+    },
+    {
+      "id": "P176",
+      "section": "Limit absl::Status and absl::StatusOr usage",
+      "source_lines": [
+        3875,
+        3898
+      ],
+      "idea": "Check status success directly rather than constructing an OK value for comparison; keep complex failure handling shared.",
+      "targets": [
+        "references/runtime-cpp.md#error-transport-on-very-hot-paths"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Four explicit choices preserve checked invariants, no-error callbacks, compact result enums, and direct success checks without losing required failures."
+    },
+    {
+      "id": "P177",
+      "section": "Limit absl::Status and absl::StatusOr usage",
+      "source_lines": [
+        3900,
+        3925
+      ],
+      "idea": "Use a compact result enum plus output value for a closed set of hot-path outcomes when it preserves the required error contract.",
+      "targets": [
+        "references/runtime-cpp.md#error-transport-on-very-hot-paths"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Four explicit choices preserve checked invariants, no-error callbacks, compact result enums, and direct success checks without losing required failures."
+    },
+    {
+      "id": "P178",
+      "section": "Bulk operations",
+      "source_lines": [
+        3929,
+        3944
+      ],
+      "idea": "Use SIMD comparisons over compact hash metadata to reject many candidate keys before full equality checks.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Swiss-table bullet compares short fingerprints as a group, builds a candidate mask, and requires full key equality for matches."
+    },
+    {
+      "id": "P179",
+      "section": "Bulk operations",
+      "source_lines": [
+        3946,
+        3968
+      ],
+      "idea": "Perform bounded wide-word operations followed by length adjustment instead of per-byte processing when encoding and buffer rules allow it.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Wider-word encoding bullet stores in required byte order, computes length, appends a suffix, and preserves zero/width/capacity semantics."
+    },
+    {
+      "id": "P180",
+      "section": "Bulk operations",
+      "source_lines": [
+        3970,
+        3992
+      ],
+      "idea": "Process interleaved input buffers in efficient chunks to amortize setup and improve data handling.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Interleaved-buffer bullet explicitly uses chunk processing with memory-order/cache considerations and the Reed-Solomon example."
+    },
+    {
+      "id": "P181",
+      "section": "Bulk operations",
+      "source_lines": [
+        3994,
+        4028
+      ],
+      "idea": "Group variable-length integers under shared control metadata and table-driven decoding to amortize branches and length extraction.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: GroupVarInt bullet describes shared length metadata for four values, avoiding per-byte continuation loops, and includes format/bounds/tail compatibility."
+    },
+    {
+      "id": "P182",
+      "section": "Bulk operations",
+      "source_lines": [
+        4030,
+        4032
+      ],
+      "idea": "Exploit compile-time bit width and grouped values to simplify encoding, decoding, and alignment assumptions.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Fixed-width bit-packing bullet derives 4k bits, byte alignment for even k, and nibble alignment for odd k with exact bounds."
+    },
+    {
+      "id": "P183",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4036,
+        4036
+      ],
+      "idea": "Combine compatible changes around an identified bottleneck, then validate the combined effect rather than assuming individual gains add.",
+      "targets": [
+        "references/case-combined-transformations.md#attribute-and-verify"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The attribution section separates independent edits when useful, allows coherent representation patches, measures the enclosing workload, and explicitly rejects adding unrelated percentage gains."
+    },
+    {
+      "id": "P184",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4042,
+        4043
+      ],
+      "idea": "Combine narrow handles, contiguous chunk metadata, and an embedded free list to reuse objects and reduce allocator traffic.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: GPU allocator row combines compact handles, contiguous vector chunks, a reusable free list, and bounds/staleness/retention constraints."
+    },
+    {
+      "id": "P185",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4044,
+        4044
+      ],
+      "idea": "Replace ordered bin lookup with an indexed size-class array and bit arithmetic when the allocation policy permits it.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Bounded-domain bullet explicitly uses arithmetic/bit operations to select size-class bins; the combined GPU row supplies array-indexed context."
+    },
+    {
+      "id": "P186",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4045,
+        4045
+      ],
+      "idea": "Attempt the common successful operation before entering retry/callback machinery to avoid unnecessary calls and callable allocation.",
+      "targets": [
+        "references/case-hot-cold-path.md#transformation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The explanatory paragraph explicitly tries allocation before creating general retry machinery."
+    },
+    {
+      "id": "P187",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4046,
+        4048
+      ],
+      "idea": "Pair hot-path logging reductions and allocator representation changes with multithreaded contention measurements.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined",
+        "references/measurement.md#establish-the-comparison"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: GPU row includes reduced logging and contention; measurement comparison requires actual concurrency, workload mix, and environment."
+    },
+    {
+      "id": "P188",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4069,
+        4074
+      ],
+      "idea": "Unify partial/fast parsing behind reusable parsed metadata, choose string versus Cord by payload size, batch lookups, and remove temporary strings as a coherent data-path change.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism",
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Precomputation bullet consolidates validated descriptors instead of full parsing; Pathways row combines this with bytes fields, small strings, flat maps, batched lookup, and fewer temporaries."
+    },
+    {
+      "id": "P189",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4085,
+        4085
+      ],
+      "idea": "Short-circuit identity comparisons before serialization, fingerprinting, or other content-based comparisons.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: XLA miscellaneous row performs identity comparison before serialization/fingerprinting."
+    },
+    {
+      "id": "P190",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4086,
+        4086
+      ],
+      "idea": "Repeated release invariant checks may impose cache costs; any switch to debug-only checking must follow established validation and correctness requirements.",
+      "targets": [
+        "references/case-hot-cold-path.md#costs-and-semantic-limits"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The historical CHECK-to-DCHECK discussion requires proof that changed production behavior is unnecessary and authorized and excludes using debug checks to validate untrusted input."
+    },
+    {
+      "id": "P191",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4087,
+        4089
+      ],
+      "idea": "Avoid copied operands, prefer append-friendly output representation for the workload, and combine duplicate map lookups into one.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: XLA miscellaneous row combines no operand copy, string-based construction, and one lookup instead of two."
+    },
+    {
+      "id": "P192",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4098,
+        4100
+      ],
+      "idea": "After removing expensive diagnostic machinery, small helpers may become suitable for inlining; use a fixed array when a strict tiny bound makes growth support unnecessary.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Packet-logging row explicitly joins diagnostic removal, inlining newly small helpers, and a proven fixed-size array/count representation."
+    },
+    {
+      "id": "P193",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4119,
+        4124
+      ],
+      "idea": "Pre-form spans and backing-array/layout pointers once per traversal rather than repeatedly reconstructing views and fetching metadata.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: XLA shape row caches layout metadata, spans, and backing pointers to avoid repeated per-element work."
+    },
+    {
+      "id": "P194",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4125,
+        4126
+      ],
+      "idea": "Remove rich per-element status wrappers through a specifically simpler traversal contract when callbacks do not need them.",
+      "targets": [
+        "references/runtime-cpp.md#error-transport-on-very-hot-paths"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The bool visitor choice retains a fallible variant for callers that need failures while avoiding repeated rich status overhead."
+    },
+    {
+      "id": "P195",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4128,
+        4128
+      ],
+      "idea": "Specialize a tiny finite set of copy widths so the compiler can replace a runtime-size generic memcpy path with efficient fixed-size code.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Re-read specialization bullet explicitly uses compile-time tiny copy widths to avoid generic runtime-sized memcpy."
+    },
+    {
+      "id": "P196",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4129,
+        4129
+      ],
+      "idea": "Recognize hidden virtual dispatch in innocuous accessors and fetch stable shape/layout information once before per-element loops.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: XLA shape row joins cached metadata with fewer repeated virtual calls."
+    },
+    {
+      "id": "P197",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4130,
+        4132
+      ],
+      "idea": "Special-case one-dimensional indexing and pass precomputed layout information to index conversion helpers.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined",
+        "references/api-contracts.md#choose-the-appropriate-interface"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: XLA shape row specializes one-dimensional inputs; the API context bullet explicitly passes already-known shape/layout information with validity constraints."
+    },
+    {
+      "id": "P198",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4133,
+        4134
+      ],
+      "idea": "Combine deferred expensive operand work with focused benchmarks for both old and new traversal contracts.",
+      "targets": [
+        "references/case-combined-transformations.md#attribute-and-verify"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The table defers subsharding until needed and the verification section requires focused coverage for the transformed workload and records regressions."
+    },
+    {
+      "id": "P199",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4174,
+        4180
+      ],
+      "idea": "Report subsystem performance and full-program performance separately; an improvement in one component is diluted by unrelated work.",
+      "targets": [
+        "references/measurement.md#falsify-the-hypothesis-and-stop"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The hypothesis section separates isolated-operation gains from full-program effects; actual source row identity will be checked before saving."
+    },
+    {
+      "id": "P200",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4186,
+        4189
+      ],
+      "idea": "Combine hashed intersection, reusable scratch, flattened composite-key maps, and borrowed values when optimizing a repeated graph compilation workflow.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Plaque row explicitly combines hashed common-source detection, scratch-table reuse, flattened keys, and borrowed operation definitions."
+    },
+    {
+      "id": "P201",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4202,
+        4204
+      ],
+      "idea": "Group values under one key entry to avoid repeated key/hash-entry overhead; reduced memory can also delay costly buffer flushes.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Repeated-work representation bullet describes shared keys, reduced table entries and flushes, repetition counts, and preserved multiplicity/order."
+    },
+    {
+      "id": "P202",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4205,
+        4215
+      ],
+      "idea": "Compress repeated equal values using occurrence counts while preserving the sequence exposed to downstream consumers.",
+      "targets": [
+        "references/algorithm.md#choose-a-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Repeated-work representation bullet stores repetition counts and requires preserving returned multiplicity and ordering."
+    },
+    {
+      "id": "P203",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4216,
+        4216
+      ],
+      "idea": "Short-circuit degenerate configurations such as a single shard to bypass hashing whose result is already known.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: MapReduce row explicitly bypasses hashing for one shard while retaining multiplicity/order constraints."
+    },
+    {
+      "id": "P204",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4217,
+        4217
+      ],
+      "idea": "Move development-only per-item diagnostics out of production hot paths where the intended diagnostic contract allows it.",
+      "targets": [
+        "references/observability.md#choose-a-lower-cost-observation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Final bullet uses existing debug-only or stripping mechanisms for optional hot diagnostics subject to production/failure requirements."
+    },
+    {
+      "id": "P205",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4227,
+        4228
+      ],
+      "idea": "Use an adjustable priority queue backed by contiguous storage when ordering needs are limited to priority operations; pair it with flat lookup storage.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: SelectServer row combines adjustable vector-backed heap and flatter lookup, with update/cancellation and heap-invariant constraints."
+    },
+    {
+      "id": "P206",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4229,
+        4229
+      ],
+      "idea": "Even replacing rich statistics with atomics may leave meaningful hot-path cost; evaluate whether the metric is needed at all.",
+      "targets": [
+        "references/observability.md#establish-cost-and-purpose"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Setup explicitly states that even a simple atomic counter is not free; removal of unused metrics is one permitted lower-cost choice."
+    },
+    {
+      "id": "P207",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4249,
+        4252
+      ],
+      "idea": "Re-profile after moving a workload from disk to memory because newly exposed CPU costs can dominate; establish validated block assumptions before reducing repeated decode checks.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Re-read corrected in-memory-index row: moving from disk to memory can expose CPU/decode costs and calls for renewed profiling; the row rejects checksum-only safety arguments."
+    },
+    {
+      "id": "P208",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4253,
+        4253
+      ],
+      "idea": "Keep decoder state in locals for a loop and write it back once, provided intermediate visibility and aliasing semantics permit it.",
+      "targets": [
+        "references/redundant-work.md#choose-one-mechanism"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Hoisting bullet holds decoder state locally across a loop and writes back at the required boundary, including error exits, after checking side effects and aliasing."
+    },
+    {
+      "id": "P209",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4254,
+        4254
+      ],
+      "idea": "Use efficient bit-scan primitives for finding the first set bit when the platform and zero-input semantics are handled.",
+      "targets": [
+        "references/simd.md#choose-a-grouping"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: the grouping bullet names first-set-bit primitives, explicitly defines the zero-input case, and preserves platform/tail fallback."
+    },
+    {
+      "id": "P210",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4255,
+        4255
+      ],
+      "idea": "Size decode output once, then use a validated sequential write path instead of repeated growth or checked element access.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined",
+        "references/runtime-cpp.md#ownership-initialization-and-compilation"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: In-memory index row names pre-sized output; C++ vector guidance distinguishes initialized size from capacity and constrains pointer writes/reallocation."
+    },
+    {
+      "id": "P211",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4256,
+        4257
+      ],
+      "idea": "Keep identifiers in a cheap local representation and expose query operations over that representation; defer conversion to global IDs until actually needed.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: In-memory index row keeps local document IDs and exposes a search API avoiding repeated ID conversion."
+    },
+    {
+      "id": "P212",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4258,
+        4258
+      ],
+      "idea": "Decode only the requested document's optional position data rather than all positions in the containing block.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: In-memory index row explicitly uses lazy position decoding, while the case's general transform preserves output/error timing."
+    },
+    {
+      "id": "P213",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4259,
+        4259
+      ],
+      "idea": "Use a safe copied/padded tail when wide reads could cross an inaccessible page boundary; fast decoding must not rely on unproven readable bytes.",
+      "targets": [
+        "references/simd.md#guard-tails-and-page-boundaries"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: The dedicated section requires readable extent and uses initialized scratch for boundary-adjacent wide loads, specifically describing the source's local copy."
+    },
+    {
+      "id": "P214",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4260,
+        4260
+      ],
+      "idea": "Initialize only the active portion of bounded working arrays instead of their maximum possible capacity.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: In-memory index row limits initialization to the used prefix."
+    },
+    {
+      "id": "P215",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4261,
+        4261
+      ],
+      "idea": "Skip computation and stores whose common result is the already-established zero/default value.",
+      "targets": [
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: In-memory index row eliminates zero-case work."
+    },
+    {
+      "id": "P216",
+      "section": "CLs that demonstrate multiple techniques",
+      "source_lines": [
+        4262,
+        4262
+      ],
+      "idea": "Reduce repeated internal bounds checking only after validating the corresponding invariant; do not silently weaken untrusted-input validation.",
+      "targets": [
+        "references/case-hot-cold-path.md#costs-and-semantic-limits",
+        "references/case-combined-transformations.md#what-the-source-combined"
+      ],
+      "status": "covered",
+      "notes": "Read implementation evidence: Hot/cold semantics retain required production validation; the in-memory index row explicitly says checksums do not justify removing bounds checks."
+    },
+    {
+      "id": "P217",
+      "section": "Further reading",
+      "source_lines": [
+        4264,
+        4276
+      ],
+      "idea": "Preserve a supplementary bibliography and distinguish links to external works from concepts actually taught by this source.",
+      "targets": [
+        "references/sources.md#further-reading-retained-from-the-article"
+      ],
+      "status": "ancillary",
+      "notes": "Read every bibliography entry; all original reading-list entries are retained and labeled optional follow-up references rather than automatically incorporated guidance."
+    },
+    {
+      "id": "P218",
+      "section": "Suggested citation",
+      "source_lines": [
+        4278,
+        4295
+      ],
+      "idea": "Credit Jeffrey Dean and Sanjay Ghemawat, Performance Hints (2025), with its original URL; do not substitute clipping or retrieval dates for the publication citation.",
+      "targets": [
+        "references/sources.md#original-ideas-and-examples"
+      ],
+      "status": "ancillary",
+      "notes": "The opening provenance paragraph supplies both authors, Performance Hints, 2025, and the original Abseil URL as the suggested citation."
+    }
+  ],
+  "summary": {
+    "stage": "independent_source_and_implementation_review_complete",
+    "technical_items": 216,
+    "ancillary_items": 2,
+    "total_items": 218,
+    "covered": 216,
+    "ancillary": 2,
+    "pending_review": 0,
+    "out_of_scope": 0,
+    "technical_coverage_percent": 100,
+    "source_inventory_preceded_implementation_review": true,
+    "source_headings": 70,
+    "local_evidence_targets_checked": 226,
+    "local_anchor_errors": 0,
+    "implementation_files_read": 26,
+    "reference_files_read": 25,
+    "statement": "All 216 inventoried technical concepts are covered by substantive reviewed content; the 2 bibliography/citation items are ancillary. Coverage is against this exact source snapshot, not every possible performance topic.",
+    "validation_limits": "This is a conceptual source-coverage audit, not a benchmark result or proof that each suggested transformation is correct for an arbitrary program. Historical numerical results and contents of external links are outside the coverage denominator.",
+    "extensions_read": [
+      "references/runtime-rust.md",
+      "references/runtime-go.md"
+    ],
+    "extension_review_scope": "Both runtime adapters were read and checked for explicit separation from the source; their language-specific claims are supported by the implementation's official-documentation references, not attributed to Performance Hints.",
+    "findings_resolved": [
+      {
+        "ids": [
+          "P002",
+          "P005",
+          "P042"
+        ],
+        "resolution": "Made dispersed-cost/overprovisioning motivation and quadratic/exponential scaling priorities explicit."
+      },
+      {
+        "ids": [
+          "P101",
+          "P104",
+          "P109",
+          "P112",
+          "P195"
+        ],
+        "resolution": "Restored detailed formatting, constrained escaping, local-state compiler effects, reverse scanning, and fixed-copy-width mechanisms."
+      },
+      {
+        "ids": [
+          "P160",
+          "P207"
+        ],
+        "resolution": "Clarified heap subobjects under a stack protobuf root and renewed profiling after a disk-to-memory migration."
+      },
+      {
+        "ids": [
+          "P087",
+          "P107",
+          "P111",
+          "P137",
+          "P209"
+        ],
+        "resolution": "Confirmed allocation machinery guards, call-frame/default-lifetime compiler effects, completion-before-result collection, and bit-scan zero handling."
+      }
+    ],
+    "reviewed_files": [
+      {
+        "path": "SKILL.md",
+        "sha256": "d02ba9da8862750c253e6b5e45a0ec5bb686e6aea699e8d862ddfadcd6a84714",
+        "lines": 75
+      },
+      {
+        "path": "references/algorithm.md",
+        "sha256": "4956fba5da8c3055770e4541c6fb3da54d28f0bec1c191a6cd93b7d01987a279",
+        "lines": 28
+      },
+      {
+        "path": "references/allocation.md",
+        "sha256": "f812234bfa626c4cbc3a4bcd8d0bd12a5c97138c0a8a98aecb271e69e4ca5263",
+        "lines": 26
+      },
+      {
+        "path": "references/api-contracts.md",
+        "sha256": "aeb95ed92ee6c96cfa1610f52b334df6021a7fe681c2efb47bcdd6c6c0851fe9",
+        "lines": 26
+      },
+      {
+        "path": "references/batching.md",
+        "sha256": "f0fa47c2d68cff3d4385336b1d609349cdd4bbe2530d01025bf23588d98a5d5b",
+        "lines": 28
+      },
+      {
+        "path": "references/case-bulk-decode.md",
+        "sha256": "e2f3bd94da821407f2bff12d0e3b712bb39f21567fb803dcb0963bdd36b80c56",
+        "lines": 34
+      },
+      {
+        "path": "references/case-combined-transformations.md",
+        "sha256": "9cfeadd87c94657c1f576f52a00200a93faf104671145ff44cf7ff4cb138eb4b",
+        "lines": 41
+      },
+      {
+        "path": "references/case-hot-cold-path.md",
+        "sha256": "248b45d1a5051069207c889637a98619d7e33285431b5758b01825dbecf46439",
+        "lines": 36
+      },
+      {
+        "path": "references/case-nested-map.md",
+        "sha256": "06b41dd1fe4271f0fc8018756a9eb6ff7418f2b7b0ca5a1cff5797271d6fd773",
+        "lines": 38
+      },
+      {
+        "path": "references/case-scratch-reuse.md",
+        "sha256": "c4735bbc352ac57b5043e6f0994a3f3d3a99642199acf3ce4be03c1852570726",
+        "lines": 35
+      },
+      {
+        "path": "references/case-small-containers.md",
+        "sha256": "a32ec41c8b168cc07f7b3f93cc92ad2a74a3f31ccf61671ec44d1db25b71c4b3",
+        "lines": 33
+      },
+      {
+        "path": "references/code-footprint.md",
+        "sha256": "eacd938236702b125c8c41bcdd80c804f3df5d396581cb75a90d77885023847e",
+        "lines": 27
+      },
+      {
+        "path": "references/copy.md",
+        "sha256": "f38b5d5baabf6028c79baf41a0249ee9195257e1fd3f63c23da093c68d6ffd6f",
+        "lines": 26
+      },
+      {
+        "path": "references/estimation.md",
+        "sha256": "1601834b9a9df7d07eb23aedb0bd70660d9c4f55bdc6f5eb34c758ee01971f60",
+        "lines": 28
+      },
+      {
+        "path": "references/flat-profile.md",
+        "sha256": "16696db1ac7a09cf0c1f797ee74df8c5915d6c95c741d4c9faba85fed377460f",
+        "lines": 26
+      },
+      {
+        "path": "references/layout.md",
+        "sha256": "ca6d83bfb5c6e48cd57af8bdb9af9ee69f09966f71a7aed05d12bcfc7a0aae41",
+        "lines": 26
+      },
+      {
+        "path": "references/measurement.md",
+        "sha256": "2373e2a5ee870c04ccee19e0a4cb432899e1d0ffb3324e765d616a45ee56ec0b",
+        "lines": 26
+      },
+      {
+        "path": "references/observability.md",
+        "sha256": "1c4a3fe94ad75dbd9f18004b6151d0502598094409e8888cdbda9accf92299bd",
+        "lines": 26
+      },
+      {
+        "path": "references/protobuf.md",
+        "sha256": "eda00646d45ed2f7aa2d0f01e0befae1f41af079fd67fd85d756b24cb805d488",
+        "lines": 28
+      },
+      {
+        "path": "references/redundant-work.md",
+        "sha256": "3a96c1ca9fa99ede709693222d95f1a39cacde26442cc3fa3f5eb9756cb942e0",
+        "lines": 25
+      },
+      {
+        "path": "references/runtime-cpp.md",
+        "sha256": "3edd37eff706a434d971e9026ea4835aa4aac16da2b7a71e7a6fdc56c67fbda0",
+        "lines": 49
+      },
+      {
+        "path": "references/runtime-go.md",
+        "sha256": "8884162a1c816db64de802926e006895ddd520816ea14d8d1aafe2d2054af6ed",
+        "lines": 27
+      },
+      {
+        "path": "references/runtime-rust.md",
+        "sha256": "eae1e0acf100dd3ea50a9fa2f1707ab808897ff8f53023f990efd9c86dec4516",
+        "lines": 37
+      },
+      {
+        "path": "references/simd.md",
+        "sha256": "786e93dd46a6bcbd349eaf76e37c23b669836e4f4a2c83511d9f46fea9d1a2aa",
+        "lines": 26
+      },
+      {
+        "path": "references/sources.md",
+        "sha256": "54ccc76e5776e8133ef298514d77abfe5689f36468d553ab9e40c3ee0b3d8aa7",
+        "lines": 50
+      },
+      {
+        "path": "references/synchronization.md",
+        "sha256": "0bd3cf6518434fd9b5b7905b515fc208b3f459bba00e8ef0eeb0d4cdc1d526ca",
+        "lines": 28
+      }
+    ]
+  }
+}

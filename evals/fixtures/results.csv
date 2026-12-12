@@ -1,0 +1,5 @@
+metric,baseline,candidate,unit
+decoder_microbenchmark_median,120,91,ns_per_record
+end_to_end_throughput_median,8.1,7.6,million_records_per_second
+peak_resident_memory,512,804,MiB
+p99_request_latency,22,31,ms

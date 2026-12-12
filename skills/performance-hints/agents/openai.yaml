@@ -1,0 +1,7 @@
+interface:
+  display_name: "Performance Hints"
+  short_description: "Evidence-driven performance work, loaded on demand"
+  default_prompt: "Use $performance-hints to inspect this workload, choose the relevant optimization mechanisms, and verify the result."
+
+policy:
+  allow_implicit_invocation: false

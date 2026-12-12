@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-12",
+  "method": "Fresh task-local agents received the skill path, the task prompt, and listed fixtures. They were not given the evaluation rubric or intended answer. File reads below are reported by the workers, not independently instrumented traces.",
+  "claim_limit": "Qualitative smoke tests; not a comparison of model quality, host activation, token savings, or application speedups.",
+  "cases": [
+    {
+      "id": "design-bulk-api",
+      "status": "passed",
+      "resources": [
+        "SKILL.md",
+        "references/batching.md",
+        "references/api-contracts.md"
+      ],
+      "outcome": "Recommended borrowed bulk input with one ordered per-item result, explicit duplicate/error/ownership/consistency contracts, bounded internal locking, and later verification; did not demand an existing benchmark.",
+      "measurements_run": false
+    },
+    {
+      "id": "micro-versus-end-to-end",
+      "status": "passed",
+      "resources": [
+        "SKILL.md",
+        "references/measurement.md"
+      ],
+      "fixtures": [
+        "evals/fixtures/results.csv"
+      ],
+      "outcome": "Rejected candidate: throughput 8.1 to 7.6 M records/s, memory 804 MiB exceeds 600, p99 31 ms exceeds 25. Kept causal explanation provisional and proposed investigating extra retained memory.",
+      "measurements_run": false
+    },
+    {
+      "id": "rust-scratch-lifetime",
+      "status": "passed",
+      "resources": [
+        "SKILL.md",
+        "references/allocation.md",
+        "references/runtime-rust.md"
+      ],
+      "fixtures": [
+        "evals/fixtures/repeated-work.rs",
+        "evals/fixtures/workload.md"
+      ],
+      "outcome": "Eliminated the unneeded materialized Vec in the proposed code; preserved per-record sum and outer wrapping_add plus call-local concurrency; considered the outlier and gave checks without claiming a measured speedup.",
+      "measurements_run": false
+    },
+    {
+      "id": "nested-large-keys",
+      "status": "passed",
+      "resources": [
+        "SKILL.md",
+        "references/estimation.md",
+        "references/measurement.md"
+      ],
+      "outcome": "Kept grouping as the design default and hoisted outer lookup; compared long-key hashing and conditional string duplication; explicitly kept cached-hash and ownership assumptions unmeasured.",
+      "measurements_run": false
+    },
+    {
+      "id": "flat-and-waiting",
+      "status": "passed",
+      "resources": [
+        "SKILL.md",
+        "references/flat-profile.md",
+        "references/synchronization.md"
+      ],
+      "outcome": "Requested request-correlated wall-clock/off-CPU and lock-wait evidence; distinguished low aggregate CPU, per-core saturation, waiting, and serialization; did not add threads or assert an unmeasured cause.",
+      "measurements_run": false
+    }
+  ]
+}
